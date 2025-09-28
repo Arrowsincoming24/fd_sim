@@ -3,6 +3,7 @@ package com.bank.fdsimulator.security;
 import com.bank.fdsimulator.entity.Role;
 import com.bank.fdsimulator.entity.User;
 import com.bank.fdsimulator.service.UserService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -48,7 +49,9 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
                 user.setProfilePicture(picture);
                 user.setRole(Role.CUSTOMER);
                 user.setPassword(""); // OAuth users don't need password
-                user = userService.createUser(user);
+                // For OAuth users, we'll set a default password and let the service handle it
+                user.setPassword("OAUTH_USER_DEFAULT_PASSWORD");
+                user = userService.createUser(user, new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder());
             } else {
                 // Update existing user with Google ID
                 user.setGoogleId(googleId);
